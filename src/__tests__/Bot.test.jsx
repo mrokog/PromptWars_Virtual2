@@ -1,7 +1,13 @@
-import { render, screen, fireEvent } from '@testing-library/react';
+import React from 'react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 import ElectionBot from '../components/Chatbot/ElectionBot';
 import { LanguageProvider } from '../context/LanguageContext';
+
+vi.mock('firebase/app', () => ({ initializeApp: vi.fn() }));
+vi.mock('firebase/auth', () => ({ getAuth: vi.fn() }));
+vi.mock('firebase/firestore', () => ({ getFirestore: vi.fn() }));
+vi.mock('firebase/analytics', () => ({ getAnalytics: vi.fn(), isSupported: vi.fn(() => Promise.resolve(false)), logEvent: vi.fn() }));
 
 describe('ElectionBot Component', () => {
   it('renders welcome message', () => {
@@ -14,7 +20,6 @@ describe('ElectionBot Component', () => {
   });
 
   it('can send a message and get a response', async () => {
-    vi.useFakeTimers();
     render(
       <LanguageProvider>
         <ElectionBot />
@@ -29,10 +34,9 @@ describe('ElectionBot Component', () => {
 
     expect(screen.getByText('eligible')).toBeInTheDocument();
 
-    // Fast-forward mock timer to get bot reply
-    vi.advanceTimersByTime(1000);
-
-    expect(screen.getByText(/To vote in India, you must be a citizen/i)).toBeInTheDocument();
-    vi.useRealTimers();
+    // Wait for bot reply (wrapped in act via waitFor)
+    await waitFor(() => {
+      expect(screen.getByText(/To vote in India, you must be an Indian citizen/i)).toBeInTheDocument();
+    }, { timeout: 3000 });
   });
 });

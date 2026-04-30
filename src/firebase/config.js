@@ -2,6 +2,8 @@ import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
+import { getAnalytics, isSupported } from "firebase/analytics";
+
 // Use Vite environment variables
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -16,3 +18,11 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
+
+// Initialize Analytics conditionally to avoid crashing in environments without config
+export let analytics = null;
+isSupported().then(supported => {
+  if (supported && firebaseConfig.measurementId) {
+    analytics = getAnalytics(app);
+  }
+});

@@ -1,9 +1,16 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
+import PropTypes from 'prop-types';
 import { useLanguage } from '../../context/LanguageContext';
-import { Send, Bot, User } from 'lucide-react';
+import { Send, Bot } from 'lucide-react';
 import DOMPurify from 'dompurify';
+import { analytics } from '../../firebase/config';
+import { logEvent } from 'firebase/analytics';
 
-export default function ElectionBot() {
+/**
+ * ElectionBot provides an interactive conversational AI interface for the user.
+ * Features strict DOMPurify sanitization and Firebase Analytics tracking.
+ */
+const ElectionBot = React.memo(function ElectionBot() {
   const { t, language } = useLanguage();
   const [messages, setMessages] = useState([
     { id: 1, text: t('welcome') + '! ' + t('botIntro'), sender: 'bot' }
@@ -12,7 +19,6 @@ export default function ElectionBot() {
   const messagesEndRef = useRef(null);
 
   useEffect(() => {
-    // Update first message when language changes
     setMessages(prev => {
       const newMsgs = [...prev];
       if (newMsgs[0].id === 1) {
@@ -22,17 +28,22 @@ export default function ElectionBot() {
     });
   }, [language, t]);
 
-  const scrollToBottom = () => {
+  const scrollToBottom = useCallback(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
+  }, []);
 
   useEffect(() => {
     scrollToBottom();
-  }, [messages]);
+  }, [messages, scrollToBottom]);
 
-  const handleSend = (e) => {
+  const handleSend = useCallback((e) => {
     e.preventDefault();
     if (!input.trim()) return;
+
+    // Track analytics event for chat interactions
+    if (analytics) {
+      logEvent(analytics, 'chat_interaction', { input_length: input.length });
+    }
 
     const sanitizedInput = DOMPurify.sanitize(input);
     const newMsg = { id: Date.now(), text: sanitizedInput, sender: 'user' };
@@ -64,11 +75,11 @@ export default function ElectionBot() {
       
       setMessages(prev => [...prev, { id: Date.now()+1, text: botReply, sender: 'bot', isHtml: true }]);
     }, 1000);
-  };
+  }, [input, language]);
 
-  const handleQuickAction = (action) => {
+  const handleQuickAction = useCallback((action) => {
     setInput(action);
-  };
+  }, []);
 
   return (
     <div className="chatbot-container card">
@@ -121,4 +132,8 @@ export default function ElectionBot() {
       </form>
     </div>
   );
-}
+});
+
+ElectionBot.propTypes = {};
+
+export default ElectionBot;

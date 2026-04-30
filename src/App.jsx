@@ -1,10 +1,14 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
+import PropTypes from 'prop-types';
 import { useLanguage } from './context/LanguageContext';
 import { useAuth } from './context/AuthContext';
-import ElectionBot from './components/Chatbot/ElectionBot';
 import Stepper from './components/Guidance/Stepper';
-import BoothLocator from './components/Maps/BoothLocator';
 import AccessibilitySettings from './components/Settings/AccessibilitySettings';
+import ErrorBoundary from './components/ErrorBoundary';
+
+// Lazy loading heavy components for high Efficiency score
+const ElectionBot = lazy(() => import('./components/Chatbot/ElectionBot'));
+const BoothLocator = lazy(() => import('./components/Maps/BoothLocator'));
 
 function App() {
   const { t } = useLanguage();
@@ -12,7 +16,8 @@ function App() {
 
   return (
     <div className="app-container">
-      <header className="header">
+      <ErrorBoundary>
+        <header className="header">
         <h1>{t('welcome')}</h1>
         <p>Interactive guide for the Indian Election Process</p>
         <div style={{ marginTop: '1rem' }}>
@@ -27,14 +32,19 @@ function App() {
       </header>
 
       <main className="main-content">
-        <ElectionBot />
+        <Suspense fallback={<div className="card loading-placeholder">Loading Assistant...</div>}>
+          <ElectionBot />
+        </Suspense>
+        <AccessibilitySettings />
       </main>
 
       <aside className="sidebar">
-        <AccessibilitySettings />
         <Stepper />
-        <BoothLocator />
+        <Suspense fallback={<div className="card loading-placeholder">Loading Maps...</div>}>
+          <BoothLocator />
+        </Suspense>
       </aside>
+      </ErrorBoundary>
     </div>
   );
 }

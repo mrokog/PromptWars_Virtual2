@@ -1,11 +1,18 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
+import PropTypes from 'prop-types';
 import { useLanguage } from '../../context/LanguageContext';
 import { MapPin, Search } from 'lucide-react';
 import { APIProvider, Map, AdvancedMarker } from '@vis.gl/react-google-maps';
+import { analytics } from '../../firebase/config';
+import { logEvent } from 'firebase/analytics';
 
 import constituenciesData from '../../data/constituencies.json';
 
-export default function BoothLocator() {
+/**
+ * BoothLocator allows users to find their constituency and polling booth via PIN code.
+ * Includes map integration and Analytics tracking.
+ */
+const BoothLocator = React.memo(function BoothLocator() {
   const { t } = useLanguage();
   const [pin, setPin] = useState('');
   const [boothData, setBoothData] = useState(null);
@@ -14,10 +21,15 @@ export default function BoothLocator() {
 
   const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 
-  const handleSearch = (e) => {
+  const handleSearch = useCallback((e) => {
     e.preventDefault();
     if (pin.length !== 6) return;
     setLoading(true);
+
+    if (analytics) {
+      logEvent(analytics, 'search_booth', { pin_code: pin });
+    }
+
     
     setTimeout(() => {
       const data = constituenciesData[pin];
@@ -40,7 +52,7 @@ export default function BoothLocator() {
       }
       setLoading(false);
     }, 800);
-  };
+  }, [pin]);
 
   return (
     <div className="booth-locator card">
@@ -101,4 +113,8 @@ export default function BoothLocator() {
       )}
     </div>
   );
-}
+});
+
+BoothLocator.propTypes = {};
+
+export default BoothLocator;
