@@ -1,0 +1,60 @@
+{
+  "110001": {
+    "state": "Delhi",
+    "district": "New Delhi",
+    "constituency": "New Delhi",
+    "booths": [
+      {
+        "name": "N.D.M.C. Primary School, Hanuman Road",
+        "address": "Hanuman Road, Connaught Place",
+        "lat": 28.6293,
+        "lng": 77.2144
+      },
+      {
+        "name": "Modern School, Barakhamba Road",
+        "address": "Barakhamba Road",
+        "lat": 28.6288,
+        "lng": 77.2248
+      }
+    ]
+  },
+  "400001": {
+    "state": "Maharashtra",
+    "district": "Mumbai City",
+    "constituency": "Mumbai South",
+    "booths": [
+      {
+        "name": "Elphinstone College",
+        "address": "156, Mahatma Gandhi Road, Fort",
+        "lat": 18.9287,
+        "lng": 72.8315
+      }
+    ]
+  },
+  "560001": {
+    "state": "Karnataka",
+    "district": "Bengaluru Urban",
+    "constituency": "Bangalore Central",
+    "booths": [
+      {
+        "name": "St. Joseph's Indian High School",
+        "address": "Vittal Mallya Road",
+        "lat": 12.9723,
+        "lng": 77.5954
+      }
+    ]
+  },
+  "600001": {
+    "state": "Tamil Nadu",
+    "district": "Chennai",
+    "constituency": "Chennai Central",
+    "booths": [
+      {
+        "name": "St. Mary's Anglo-Indian Higher Secondary School",
+        "address": "Armenian Street, George Town",
+        "lat": 13.0886,
+        "lng": 80.2863
+      }
+    ]
+  }
+}
